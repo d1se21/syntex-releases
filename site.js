@@ -1,0 +1,224 @@
+const $ = q=>document.querySelector(q)
+const root = $('main'), repo='https://github.com/d1se21/syntex-releases/releases', developer='https://github.com/d1se21/syntex-addons/blob/main/docs/ADDONS.md'
+const releases=window.releases || [], latest=releases[0]
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const paths={
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 21v-2a7.5 5 0 0 1 15 0v2"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+ win:'<path fill="currentColor" stroke="none" d="M2 2h9.3v9.3H2zm10.7 0H22v9.3h-9.3zM2 12.7h9.3V22H2zm10.7 0H22V22h-9.3z"/>',
+ link:'<path d="M5 19 19 5M6 5h13v13"/>',
+ right:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',
+ download:'<path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+ editor:'<path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h4"/>',
+ board:'<rect x="2" y="4" width="8" height="11" rx="1.5"/><rect x="14" y="9" width="8" height="11" rx="1.5"/>',
+ graph:'<circle cx="6" cy="6" r="3"/><circle cx="18" cy="10" r="3"/><circle cx="7" cy="19" r="3"/><path d="M9 7l6 2m-9 0 1 7m3 1 6-5"/>',
+ plus:'<path d="M5 12h14M12 5v14"/>',menu:'<path d="M3 8h18M3 16h18"/>',
+ search:'<circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/>',
+ laptop:'<rect x="4" y="4" width="16" height="13" rx="2"/><path d="M2 20h20"/>',
+ check:'<path d="m4 12 5 5 11-11"/>',expand:'<path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/>'
+}
+const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`
+const logo=`<a href="#home" class="logo"><img src="assets/mark.svg" alt="" width="29" height="29">Syntex</a>`
+const external=(url,title)=>`<a href="${url}" rel="noopener noreferrer" target="_blank">${title} ${icon('link',14)}</a>`
+const date=v=>new Date(v+'T00:00:00Z').toLocaleDateString(lang==='ru'?'ru-RU':'en-GB',{month:'long',year:'numeric',day:'numeric',timeZone:'UTC'})
+const packageLink=(r,key)=>`${repo}/download/v${r.v}/${r.files[key].name}`
+let showcase='editor',generation=0
+function shell(page){
+  const links={docs:t('Документация','Documentation'),home:t('Обзор','Overview'),download:t('Скачать','Download'),news:t('Что нового','What’s new'),help:t('Помощь','Help'),account:t('Личный кабинет','Account')}
+  $('meta[name="description"]').content=t('Локальные заметки в Markdown, доски и граф связей. Syntex для Windows и Linux.','Local Markdown notes, boards and connected ideas. Syntex for Windows and Linux.')
+  const nav=Object.entries(links).filter(([id])=>id!=='account'&&id!=='docs').map(([id,text])=>`<a href="#${id}" ${page===id?'aria-current="page"':''}>${text}</a>`).join('')
+  document.title=page==='home'?t('Syntex — заметки, доски и граф','Syntex — notes, boards and graph'):links[page]+' · Syntex'
+  document.documentElement.lang=lang
+  $('.skip').textContent=t('К содержимому','Skip to content')
+  $('header').innerHTML=`<div class="wrap bar">${logo}<nav id="nav">${nav}</nav>
+  <div class="actions"><button id="lang" aria-label="${t('Switch to English','Переключить на русский')}" title="${t('Switch to English','Переключить на русский')}">${icon('globe',17)} ${lang==='ru'?'EN':'RU'}</button>
+
+  <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="${t('Меню','Menu')}">${icon('menu',22)}</button></div></div>`
+  $('footer').innerHTML=`<div class="wrap bottom">${logo}<div>${nav}${'<a href="#docs">'+t('Для авторов аддонов','Add-on developers')+'</a>'}${external(repo,'GitHub')}</div></div>`
+  $('#lang').onclick=()=>{
+    lang=lang==='ru'?'en':'ru'
+    try{localStorage.setItem('syntex-site-language',lang)}catch{}
+    const next=new URL(location.href)
+    next.searchParams.set('lang',lang)
+    history.replaceState(null,'',next)
+    render()
+  }
+  $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',String($('#menu').getAttribute('aria-expanded')!=='true'))
+  $('#nav').onclick=()=>$('#menu').setAttribute('aria-expanded','false')
+}
+function home(){
+  const win=latest?.files.win && /Win/i.test(navigator.userAgentData?.platform || navigator.platform)
+  const shots={editor:t('Редактор','Editor'),board:t('Доски','Boards'),graph:t('Граф','Graph')}
+  const desc={
+    editor:t('Составьте план съёмки, добавьте список дел и свяжите его с маршрутом.','Plan a photo shoot, make a checklist and link it to your route.'),
+    board:t('Разложите этапы съёмки на доске и соедините карточки стрелками.','Arrange the stages of the shoot on a board and connect cards with arrows.'),
+    graph:t('Посмотрите, как маршрут связан с местами съёмки, техникой и отбором кадров.','See how your route connects to locations, gear and the final selection.')
+  }
+  root.innerHTML=`<section class="hero">
+    <canvas id="hills" aria-hidden="true"></canvas>
+    <div class="intro">
+    <a href="#news" class="badge">${latest?'Syntex '+latest.v+' <i></i>':''}${t('Что нового','What’s new')} ${icon('right',14)}</a>
+    <h1>${t('Ваши заметки.','Your notes.')} <span>${t('Ваши файлы.','Your files.')}</span></h1>
+    <p>${t('Пишите в Markdown, собирайте идеи на досках и находите связи между заметками. Всё хранится на вашем компьютере.','Write in Markdown, arrange ideas on boards and explore connections between notes. Your files stay on your computer.')}</p>
+    <div class="buttons"><a class="btn solid" href="${win?packageLink(latest,'win'):'#download'}">${icon(win?'win':'download',18)}${win?t('Скачать для Windows','Download for Windows'):t('Скачать Syntex','Download Syntex')}</a>
+    <a class="btn secondary" href="${win?'#download':'#help/start'}">${win?t('Все загрузки','All downloads'):t('Первые шаги','Get started')}${icon('right',17)}</a></div>
+    </div>
+    <div class="showcase">
+      <div class="tabs" role="group" aria-label="${t('Снимки приложения','App screenshots')}">${Object.entries(shots).map(([k,v])=>`<button data-shot="${k}">${icon(k,17)}${v}</button>`).join('')}</div>
+      <button class="shot" aria-label="${t('Увеличить снимок','Enlarge screenshot')}"><img width="1360" height="850" alt=""><span>${icon('expand')}</span></button>
+      <p class="caption" aria-live="polite"></p>
+    </div></section>
+    <section class="wrap details">
+      <div><h2>${t('Начните с папки','Start with a folder')}</h2><p>${t('Откройте папку с файлами .md или создайте пустое хранилище. Для работы с локальными заметками не нужен аккаунт.','Open a folder of .md files or start with an empty vault. No account is required for local notes.')}</p><a href="#help/start">${t('Первые шаги','Getting started')} ${icon('right')}</a></div>
+      <div><h2>${t('Настройте под себя','Make it your own')}</h2><p>${t('Включите мини-граф, добавьте шаблоны или напишите свой аддон. Вы сами выбираете, что появится в интерфейсе.','Enable the mini graph, add templates or build your own add-on. Choose which tools appear in your workspace.')}</p>${'<a href="#docs">'+t('Документация для авторов','Developer documentation')+' '+icon('right')+'</a>'}</div>
+    </section>`
+  const show=key=>{
+    showcase=key
+    for(const b of document.querySelectorAll('[data-shot]'))b.setAttribute('aria-pressed',String(b.dataset.shot===key))
+    const img=$('.shot img')
+    img.src=`assets/${key}${lang==='en'?'-en':''}.png`
+    img.alt='Syntex 0.3.6 · '+shots[key]
+    $('.caption').textContent=desc[key]
+  }
+  for(const b of document.querySelectorAll('[data-shot]'))b.onclick=()=>show(b.dataset.shot)
+  show(showcase)
+  $('.shot').onclick=()=>{
+    const dialog=$('dialog'),img=$('.shot img')
+    $('dialog img').src=img.src
+    $('dialog img').alt=img.alt
+    $('dialog button').ariaLabel=t('Закрыть','Close')
+    dialog.showModal()
+  }
+  landscape()
+}
+function landscape(){
+  const c=$('#hills'),ctx=c.getContext('2d')
+  const scale=Math.min(2,devicePixelRatio||1)
+  const w=c.width=Math.floor(c.clientWidth*scale),h=c.height=Math.floor(c.clientHeight*scale)
+  if(!w||!h)return
+  let seed=47645
+  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+  const noise=Array.from({length:4096},()=>rnd()-.5)
+  const wave=x=>{
+    const i=Math.floor(x),u=x-i,k=u*u*(3-2*u)
+    return noise[i&4095]*(1-k)+noise[(i+1)&4095]*k
+  }
+  const sky=ctx.createLinearGradient(0,0,0,h)
+  ;['#101012','#1d1d21','#59595d','#17171a','#101012'].forEach((col,i)=>sky.addColorStop([0,.38,.64,.86,1][i],col))
+  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h)
+  for(let i=0;i<6;i++){
+    const top=[88,67,52,36,27,19][i]
+    const color=v=>`rgb(${v},${v},${v+Math.round(v*.055)})`
+    const shade=ctx.createLinearGradient(0,h*(.36+i*.074),0,h*(.77+i*.045))
+    shade.addColorStop(0,color(top));shade.addColorStop(1,color(i<4?top+20:13))
+    ctx.fillStyle=shade;ctx.beginPath();ctx.moveTo(0,h)
+    for(let x=0;x<=w;x++){
+      const u=x/w,side=Math.abs(2*u-1)
+      let y=.74+i*.055-side*(.38-i*.012)+.06*Math.sin(u*14+i*2.4)
+      for(let j=0;j<9;j++)y+=.146*Math.pow(.54,j)*wave(u*6*2**j+i*461+773)
+      ctx.lineTo(x,h*y)
+    }
+    ctx.lineTo(w,h);ctx.closePath();ctx.fill()
+  }
+  const data=ctx.getImageData(0,0,w,h)
+  for(let i=0;i<data.data.length;i+=4){
+    const n=(rnd()-.5)*(data.data[i]*.18+4)
+    for(let j=0;j<3;j++)data.data[i+j]+=n
+  }
+  ctx.putImageData(data,0,0)
+}
+const pageTop=(title,text)=>`<div class="heading"><h1>${title}</h1><p>${text}</p></div>`
+function downloads(){
+ const names={win:'Windows',deb:'Linux · Debian / Ubuntu',tar:t('Linux · Архив','Linux · Archive')}
+ const unavailable=latest && Object.keys(names).filter(key=>!latest.files[key])
+ root.innerHTML=`<section class="page">${pageTop(t('Скачать Syntex','Download Syntex'),latest?`Syntex ${latest.v} · ${date(latest.date)} · x64`:t('Откройте каталог выпусков на GitHub.','Browse releases on GitHub.'))}
+ ${Object.entries(latest?.files||{}).sort(([a],[b])=>Number(b==='win')-Number(a==='win')).map(([key,f])=>`<article class="package">
+ <div class="split"><h2>${names[key]} ${key!=='win'?'<small>Beta</small>':''}</h2><a class="btn solid" href="${packageLink(latest,key)}">${icon('download')}${t('Скачать','Download')} .${key==='tar'?'tar.gz':key==='win'?'exe':'deb'}</a></div>
+ <p>${(f.size/1048576).toFixed(1)} ${t('МиБ','MiB')} · ${key==='win'?t('Установщик без цифровой подписи. Обновления в приложении.','Unsigned installer. In-app updates.'):t('Устанавливайте обновления вручную.','Manual updates.')}</p>
+ ${f.sha256?`<details class="hash"><summary>${t('Контрольная сумма','Checksum')} SHA-256</summary><code>${f.sha256}</code></details>`:''}</article>`).join('')}
+ ${unavailable?.length?`<p>${t('Нет сборки для','Unavailable for')} ${unavailable.map(key=>names[key]).join(', ')}.</p>`:''}
+ <div class="split more"><a href="#news">${t('История версий','Release history')} ${icon('right')}</a>${external(repo,t('Все файлы на GitHub','All files on GitHub'))}</div></section>`
+}
+function news(){
+ const text=summaries()
+ root.innerHTML=`<section class="page">${pageTop(t('Что нового','What’s new'),t('Стабильные выпуски Syntex для компьютера.','Stable Syntex releases for desktop.'))}
+ ${releases.filter(r=>text[r.v]).map(r=>`<article class="entry"><time>${date(r.date)}</time><h2>Syntex ${r.v}</h2><h3>${text[r.v][0]}</h3>
+ <ul>${text[r.v].slice(1).map(l=>`<li>${l}</li>`).join('')}</ul>${external(repo+'/tag/v'+r.v,t('Все изменения','Full release notes'))}</article>`).join('')}
+ <h2>${t('Архив выпусков','Release archive')}</h2>
+ ${releases.length?`<div class="search">${icon('search')}<input type="search" aria-label="${t('Номер версии','Version number')}" placeholder="${t('Найти версию','Find a version')}"></div>`:''}
+ <div id="archive"></div>${external(repo,'GitHub Releases')}</section>`
+ function archive(q){
+  const found=releases.filter(r=>r.v.includes(q.trim().replace(/^v/i,'')))
+  $('#archive').innerHTML=found.length?found.map(r=>`<a class="archive-row" href="${repo}/tag/v${r.v}" rel="noopener noreferrer" target="_blank">Syntex ${r.v}<time>${date(r.date)}</time>${icon('link',15)}</a>`).join(''):`<p>${t('Выпуск не найден.','Release not found.')}</p>`
+ }
+ archive('')
+ if($('.search input'))$('.search input').oninput=e=>archive(e.target.value)
+}
+function help(id){
+ const topics=guides(),chosen=topics.find(g=>g[0]===id)||topics[0]
+ root.innerHTML=`<section class="page wide">${pageTop(t('Помощь','Help'),t('Руководство по работе с Syntex','Using Syntex'))}
+ <div class="search">${icon('search')}<input type="search" aria-label="${t('Поиск по справке','Search help')}" placeholder="${t('Найти ответ','Find an answer')}"></div>
+ <div class="columns"><aside>${topics.map(([k,title])=>`<a href="#help/${k}" ${k===chosen[0]?'aria-current="page"':''}>${title}</a>`).join('')}${'<a href="#docs">'+t('Документация API','API documentation')+' '+icon('right',14)+'</a>'}</aside>
+ <div id="answers"></div></div></section>`
+ const search=$('.search input')
+ function update(){
+   const q=search.value.toLowerCase().trim()
+   const list=q?topics.flatMap(([k,title,items])=>items.filter(a=>[title,...a].join(' ').toLowerCase().includes(q))):chosen[2]
+   $('#answers').innerHTML=`<h2>${q?t('Результаты','Results')+' · '+list.length:chosen[1]}</h2>`+list.map(([question,answer],i)=>`<details ${i===0?'open':''}><summary>${question}${icon('plus',17)}</summary><p>${answer}</p></details>`).join('')+(list.length?'':`<p>${t('Попробуйте другой запрос.','Try another search.')}</p>`)
+ }
+ search.oninput=update
+ $('aside').onclick=()=>{search.value='';update()}
+ update()
+}
+function docs(){
+ const example=`export default {
+  onload(api) {
+    api.commands.add({
+      id: "hello",
+      name: "Hello Syntex",
+      run: () => api.ui.notice("Hello, Syntex!")
+    })
+  }
+}`
+ root.innerHTML=`<section class="page">${pageTop(t('Аддоны Syntex','Syntex add-ons'),t('Первая команда для Syntex 0.3.6','Your first command for Syntex 0.3.6'))}
+ <article class="entry"><h2>${t('Создайте папку hello','Create a folder called hello')}</h2>
+ <p>${t('В разделе аддонов откройте папку аддонов. Создайте внутри неё папку hello с двумя файлами. Для оформления можно добавить styles.css.','From the add-ons section open the add-ons folder. Create a hello subfolder with the following two files. You can optionally add styles.css.')}</p>
+ <h3>manifest.json</h3><pre><code>${JSON.stringify({id:'hello',name:'Hello Syntex',version:'1.0.0'},null,2)}</code></pre>
+ <h3>main.js</h3><pre><code>${esc(example)}</code></pre></article>
+ <article class="entry"><h2>${t('Проверьте команду','Try the command')}</h2>
+ <p>${t('Перезапустите Syntex, включите Hello Syntex в настройках аддонов и найдите команду в палитре. При запуске появится короткое уведомление. Для тестов используйте отдельное хранилище.','Restart Syntex, enable Hello Syntex in add-on settings, then run the command from the command palette. A short notice will appear. Use a separate vault for testing.')}</p>
+ ${external(developer,t('Полный справочник API на GitHub','Full API reference on GitHub'))}</article>
+ <article class="entry"><h2>${t('Публикация','Publishing')}</h2>
+ <p>${t('Возьмите пример для каталога. Разместите файлы в корне публичного репозитория GitHub, укажите автора, описание и версию. В каталоге Syntex отправьте ссылку на репозиторий. Каждая новая версия проходит отдельную проверку.','Start from the community example. Put files in the root of a public GitHub repository and include the author, description and version. Submit the repository link through the Syntex catalog. Each version goes through a separate review.')}</p>
+ ${external('https://github.com/d1se21/syntex-addons/tree/main/examples/community',t('Пример для каталога','Community example'))}</article></section>`
+}
+function render(){
+  const [key,id]=(location.hash||'#home').slice(1).split('/')
+  const page=['download','help','news','docs'].includes(key)?key:'home'
+  const view=++generation
+  $('dialog').close()
+  shell(page)
+  if(page==='news')news()
+  else if(page==='docs')docs()
+  else if(page==='help')help(id)
+  else if(page==='download')downloads()
+  else home()
+  window.scrollTo(0,0)
+  root.focus({preventScroll:true})
+}
+$('dialog').onclick=e=>{if(e.target===$('dialog'))$('dialog').close()}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('#menu')?.getAttribute('aria-expanded')==='true'){
+   $('#menu').setAttribute('aria-expanded','false')
+   $('#menu').focus()
+ }
+})
+$('.skip').onclick=e=>{e.preventDefault();root.focus()}
+let resizeTimer
+window.addEventListener('resize',()=>{
+ clearTimeout(resizeTimer)
+ resizeTimer=setTimeout(()=>{if($('#hills') && $('#hills').clientWidth!==Math.round($('#hills').width/Math.min(devicePixelRatio||1,2)))landscape()},180)
+})
+window.addEventListener('hashchange',render)
+window.addEventListener('DOMContentLoaded',render)
