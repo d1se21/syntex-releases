@@ -1,5 +1,173 @@
 window.releases = [
   {
+    "v": "0.4.7",
+    "date": "2026-12-29",
+    "files": {
+      "win": {
+        "size": 145222864,
+        "sha256": "bbb2424286092154aae2cba8e2736353229028d8ba67ca6c7ef2bed58a24a3d3",
+        "name": "Syntex-Setup-0.4.7.exe"
+      },
+      "deb": {
+        "size": 160221816,
+        "sha256": "3b5d5ff5eb85cc7061ec69034f6de824f09fb70c7742a762a96d552142e5b1cc",
+        "name": "Syntex-0.4.7-Linux-Beta-amd64.deb"
+      },
+      "tar": {
+        "size": 160200831,
+        "sha256": "eff451a5281ba29e4fa49121b7b5a97cbbca6a0cfdb8cf1768eceeae9c32d8ef",
+        "name": "Syntex-0.4.7-Linux-Beta-x64.tar.gz"
+      }
+    }
+  },
+  {
+    "v": "0.4.6",
+    "date": "2026-12-28",
+    "files": {
+      "win": {
+        "size": 145226222,
+        "sha256": "ba6b09b81d7c20ce0cf8bff5fffeb2b2fc1cf8380747fc075d427d9192603781",
+        "name": "Syntex-Setup-0.4.6.exe"
+      },
+      "deb": {
+        "size": 160220780,
+        "sha256": "cd464c456c65ac2049408c88fa234ff508b3a649900c3dc0712376fcfbb71bb5",
+        "name": "Syntex-0.4.6-Linux-Beta-amd64.deb"
+      },
+      "tar": {
+        "size": 160201122,
+        "sha256": "792540961b50bcba877e5df0513f792bea1e58c5f0c6da95dc0b0b5d22c2be1a",
+        "name": "Syntex-0.4.6-Linux-Beta-x64.tar.gz"
+      }
+    }
+  },
+  {
+    "v": "0.4.5",
+    "date": "2026-12-28",
+    "files": {
+      "win": {
+        "size": 145277318,
+        "sha256": "b0c40a810a3299aee390982f7fbc8659c8c598f4d8758cbb31cea8f45222aa9b",
+        "name": "Syntex-Setup-0.4.5.exe"
+      },
+      "deb": {
+        "size": 160220970,
+        "sha256": "f9c143df6ee4e17635c3b3b5b21a5de94f125fff47461f0424a831f36f2c1351",
+        "name": "Syntex-0.4.5-Linux-Beta-amd64.deb"
+      },
+      "tar": {
+        "size": 160200705,
+        "sha256": "a49b4e4b9f2b89a87c5109179fa04bc5f46a097ea600347b8400bfeae87b3696",
+        "name": "Syntex-0.4.5-Linux-Beta-x64.tar.gz"
+      }
+    }
+  },
+  {
+    "v": "0.4.4",
+    "date": "2026-12-28",
+    "files": {
+      "win": {
+        "size": 145275421,
+        "sha256": "2ded7798802a6195ee1989941c790b291aaa9dbb99d187ae4362d5833e76fcd3",
+        "name": "Syntex-Setup-0.4.4.exe"
+      },
+      "deb": {
+        "size": 160221948,
+        "sha256": "208c9e9cb285aec484960d9b6a44fb8433850c3932c56fa89b817b2feadb1ede",
+        "name": "Syntex-0.4.4-Linux-Beta-amd64.deb"
+      },
+      "tar": {
+        "size": 160195804,
+        "sha256": "486ac41a192e98bd45e62592bdb571eb3c6d57f32afac81a049140259f961b0a",
+        "name": "Syntex-0.4.4-Linux-Beta-x64.tar.gz"
+      }
+    }
+  },
+  {
+    "v": "0.4.3",
+    "date": "2026-12-28",
+    "files": {
+      "win": {
+        "size": 145275740,
+        "sha256": "1e27fa5b8a07dd5f293e5a7609e7b8fb2e130b70900708dc1408c770d6f39858",
+        "name": "Syntex-Setup-0.4.3.exe"
+      },
+      "deb": {
+        "size": 160222758,
+        "sha256": "fe063eff0c3c1c2b2ad40f919ac204888a3b37870c7e4fa638d5151ce2e0efd8",
+        "name": "Syntex-0.4.3-Linux-Beta-amd64.deb"
+      },
+      "tar": {
+        "size": 160196637,
+        "sha256": "1db8bb9ca68fa3ecd794345aa15866001a8aa28915d93c576fa7b33368ec2594",
+        "name": "Syntex-0.4.3-Linux-Beta-x64.tar.gz"
+      }
+    }
+  },
+  {
+    "v": "0.4.2",
+    "date": "2026-12-28",
+    "files": {
+      "win": {
+        "size": 145275687,
+        "sha256": "15a984bb0b406c0f67763197ab203a7ac75d925f7b9e21cf86accddc5bf5ae54",
+        "name": "Syntex-Setup-0.4.2.exe"
+      },
+      "deb": {
+        "size": 160221488,
+        "sha256": "8d769aa4aff3cee48094ffa322cbc4877c3ccf43c2158b1d3d90703a97d477a2",
+        "name": "Syntex-0.4.2-Linux-Beta-amd64.deb"
+      },
+      "tar": {
+        "size": 160195378,
+        "sha256": "d6dac07bf05f77036214039b6bba895de346efe45137464d96b382293c48fe13",
+        "name": "Syntex-0.4.2-Linux-Beta-x64.tar.gz"
+      }
+    }
+  },
+  {
+    "v": "0.4.1",
+    "date": "2026-12-27",
+    "files": {
+      "win": {
+        "size": 145271530,
+        "sha256": "97cca3cd381a853999e910c6d99f224b7451e75207b716a9fa23ecc8d52ce083",
+        "name": "Syntex-Setup-0.4.1.exe"
+      },
+      "deb": {
+        "size": 160205306,
+        "sha256": "4baf6f28201687c430c1f4d30e644cee6a2063565dd5fcb8f7d284f45bc5c3aa",
+        "name": "Syntex-0.4.1-Linux-Beta-amd64.deb"
+      },
+      "tar": {
+        "size": 160181929,
+        "sha256": "6c21986720cc4b46ec2837b6a5f25bc55ca63a130268636d549ad394fd65d203",
+        "name": "Syntex-0.4.1-Linux-Beta-x64.tar.gz"
+      }
+    }
+  },
+  {
+    "v": "0.4.0",
+    "date": "2026-12-27",
+    "files": {
+      "win": {
+        "size": 145268099,
+        "sha256": "a3867e7da8412ce0228520d96594aafaf51f8e1aa7844e32c4085ee27a42e052",
+        "name": "Syntex-Setup-0.4.0.exe"
+      },
+      "deb": {
+        "size": 160201184,
+        "sha256": "a8c0ad6ac53ebf1ca3f23ca83669da3657c13b1b1f9b98d980b67ce561d24947",
+        "name": "Syntex-0.4.0-Linux-Beta-amd64.deb"
+      },
+      "tar": {
+        "size": 160179043,
+        "sha256": "c829c6e8ad24332cbeac78edebc01321b31d9c79f4c95bb91e032f5bce47046f",
+        "name": "Syntex-0.4.0-Linux-Beta-x64.tar.gz"
+      }
+    }
+  },
+  {
     "v": "0.3.6",
     "date": "2026-12-20",
     "files": {
@@ -523,3 +691,12 @@ window.releases = [
     }
   }
 ];
+window.mobileRelease = {
+  "v": "0.2.0",
+  "date": "2026-12-28",
+  "file": {
+    "size": 58065323,
+    "sha256": "5705573ec87ef2096241deb32613923bccd6e4f22bab22e1c21c8f5e91317990",
+    "name": "Syntex-Mobile-0.2.0.apk"
+  }
+};

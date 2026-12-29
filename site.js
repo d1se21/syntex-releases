@@ -1,5 +1,7 @@
 const $ = q=>document.querySelector(q)
 const root = $('main'), repo='https://github.com/d1se21/syntex-releases/releases', developer='https://github.com/d1se21/syntex-addons/blob/main/docs/ADDONS.md'
+const mobileRepo='https://github.com/d1se21/syntex-mobile-releases/releases', mobile=window.mobileRelease
+const mobileLink=mobileRepo+'/download/v'+mobile.v+'/'+mobile.file.name
 const releases=window.releases || [], latest=releases[0]
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const paths={
@@ -26,7 +28,7 @@ const packageLink=(r,key)=>`${repo}/download/v${r.v}/${r.files[key].name}`
 let showcase='editor',generation=0
 function shell(page){
   const links={docs:t('Документация','Documentation'),home:t('Обзор','Overview'),download:t('Скачать','Download'),news:t('Что нового','What’s new'),help:t('Помощь','Help'),account:t('Личный кабинет','Account')}
-  $('meta[name="description"]').content=t('Локальные заметки в Markdown, доски и граф связей. Syntex для Windows и Linux.','Local Markdown notes, boards and connected ideas. Syntex for Windows and Linux.')
+  $('meta[name="description"]').content=t('Локальные заметки в Markdown, доски и граф связей. Syntex для Windows, Linux и Android.','Local Markdown notes, boards and connected ideas. Syntex for Windows, Linux and Android.')
   const nav=Object.entries(links).filter(([id])=>id!=='account'&&id!=='docs').map(([id,text])=>`<a href="#${id}" ${page===id?'aria-current="page"':''}>${text}</a>`).join('')
   document.title=page==='home'?t('Syntex — заметки, доски и граф','Syntex — notes, boards and graph'):links[page]+' · Syntex'
   document.documentElement.lang=lang
@@ -48,6 +50,7 @@ function shell(page){
   $('#nav').onclick=()=>$('#menu').setAttribute('aria-expanded','false')
 }
 function home(){
+  const android=/Android/i.test(navigator.userAgent)
   const win=latest?.files.win && /Win/i.test(navigator.userAgentData?.platform || navigator.platform)
   const shots={editor:t('Редактор','Editor'),board:t('Доски','Boards'),graph:t('Граф','Graph')}
   const desc={
@@ -60,9 +63,9 @@ function home(){
     <div class="intro">
     <a href="#news" class="badge">${latest?'Syntex '+latest.v+' <i></i>':''}${t('Что нового','What’s new')} ${icon('right',14)}</a>
     <h1>${t('Ваши заметки.','Your notes.')} <span>${t('Ваши файлы.','Your files.')}</span></h1>
-    <p>${t('Пишите в Markdown, собирайте идеи на досках и находите связи между заметками. Всё хранится на вашем компьютере.','Write in Markdown, arrange ideas on boards and explore connections between notes. Your files stay on your computer.')}</p>
-    <div class="buttons"><a class="btn solid" href="${win?packageLink(latest,'win'):'#download'}">${icon(win?'win':'download',18)}${win?t('Скачать для Windows','Download for Windows'):t('Скачать Syntex','Download Syntex')}</a>
-    <a class="btn secondary" href="${win?'#download':'#help/start'}">${win?t('Все загрузки','All downloads'):t('Первые шаги','Get started')}${icon('right',17)}</a></div>
+    <p>${t('Пишите в Markdown, собирайте идеи на досках и находите связи между заметками. Храните файлы локально и синхронизируйте их с Android.','Write in Markdown, arrange ideas on boards and explore connections between notes. Keep your files locally and sync them with Android.')}</p>
+    <div class="buttons"><a class="btn solid" href="${android?mobileLink:win?packageLink(latest,'win'):'#download'}">${icon(win?'win':'download',18)}${android?t('Скачать для Android','Download for Android'):win?t('Скачать для Windows','Download for Windows'):t('Скачать Syntex','Download Syntex')}</a>
+    <a class="btn secondary" href="${win||android?'#download':'#help/start'}">${win||android?t('Все загрузки','All downloads'):t('Первые шаги','Get started')}${icon('right',17)}</a></div>
     </div>
     <div class="showcase">
       <div class="tabs" role="group" aria-label="${t('Снимки приложения','App screenshots')}">${Object.entries(shots).map(([k,v])=>`<button data-shot="${k}">${icon(k,17)}${v}</button>`).join('')}</div>
@@ -72,13 +75,14 @@ function home(){
     <section class="wrap details">
       <div><h2>${t('Начните с папки','Start with a folder')}</h2><p>${t('Откройте папку с файлами .md или создайте пустое хранилище. Для работы с локальными заметками не нужен аккаунт.','Open a folder of .md files or start with an empty vault. No account is required for local notes.')}</p><a href="#help/start">${t('Первые шаги','Getting started')} ${icon('right')}</a></div>
       <div><h2>${t('Настройте под себя','Make it your own')}</h2><p>${t('Включите мини-граф, добавьте шаблоны или напишите свой аддон. Вы сами выбираете, что появится в интерфейсе.','Enable the mini graph, add templates or build your own add-on. Choose which tools appear in your workspace.')}</p>${'<a href="#docs">'+t('Документация для авторов','Developer documentation')+' '+icon('right')+'</a>'}</div>
+      <div class="mobile-feature"><h2>Syntex Mobile ${mobile.v}</h2><p>${t('Записывайте голосовые заметки на Android. Расшифруйте речь на телефоне, затем откройте запись с текстом на компьютере.','Record voice notes on Android. Transcribe speech on your phone, then open the recording and transcript on your computer.')}</p><a href="#help/mobile">${t('Голосовые заметки','Voice notes')} ${icon('right')}</a></div>
     </section>`
   const show=key=>{
     showcase=key
     for(const b of document.querySelectorAll('[data-shot]'))b.setAttribute('aria-pressed',String(b.dataset.shot===key))
     const img=$('.shot img')
-    img.src=`assets/${key}${lang==='en'?'-en':''}.png`
-    img.alt='Syntex 0.3.6 · '+shots[key]
+    img.src=`assets/${key}${lang==='en'?'-en':''}.png?v=${latest.v}`
+    img.alt='Syntex '+latest.v+' · '+shots[key]
     $('.caption').textContent=desc[key]
   }
   for(const b of document.querySelectorAll('[data-shot]'))b.onclick=()=>show(b.dataset.shot)
@@ -137,12 +141,17 @@ function downloads(){
  <div class="split"><h2>${names[key]} ${key!=='win'?'<small>Beta</small>':''}</h2><a class="btn solid" href="${packageLink(latest,key)}">${icon('download')}${t('Скачать','Download')} .${key==='tar'?'tar.gz':key==='win'?'exe':'deb'}</a></div>
  <p>${(f.size/1048576).toFixed(1)} ${t('МиБ','MiB')} · ${key==='win'?t('Установщик без цифровой подписи. Обновления в приложении.','Unsigned installer. In-app updates.'):t('Устанавливайте обновления вручную.','Manual updates.')}</p>
  ${f.sha256?`<details class="hash"><summary>${t('Контрольная сумма','Checksum')} SHA-256</summary><code>${f.sha256}</code></details>`:''}</article>`).join('')}
+ <article class="package android">
+ <div class="split"><h2>Android · Syntex Mobile ${mobile.v}</h2><a class="btn solid" href="${mobileLink}">${icon('download')}${t('Скачать','Download')} .apk</a></div>
+ <p>${(mobile.file.size/1048576).toFixed(1)} ${t('МиБ','MiB')} · ${t('Установите APK поверх предыдущей версии, не удаляя приложение.','Install the APK over your existing app without uninstalling it.')}</p>
+ <details class="hash"><summary>${t('Контрольная сумма','Checksum')} SHA-256</summary><code>${mobile.file.sha256}</code></details></article>
  ${unavailable?.length?`<p>${t('Нет сборки для','Unavailable for')} ${unavailable.map(key=>names[key]).join(', ')}.</p>`:''}
  <div class="split more"><a href="#news">${t('История версий','Release history')} ${icon('right')}</a>${external(repo,t('Все файлы на GitHub','All files on GitHub'))}</div></section>`
 }
 function news(){
  const text=summaries()
- root.innerHTML=`<section class="page">${pageTop(t('Что нового','What’s new'),t('Стабильные выпуски Syntex для компьютера.','Stable Syntex releases for desktop.'))}
+ root.innerHTML=`<section class="page">${pageTop(t('Что нового','What’s new'),t('Выпуски для компьютера и Android.','Desktop and Android releases.'))}
+ <article class="entry"><time>${date(mobile.date)}</time><h2>Syntex Mobile ${mobile.v}</h2><h3>${t('Голосовые заметки на Android','Voice notes on Android')}</h3><p>${t('Запись до пяти минут и локальная расшифровка на 23 языках. Для смешанной речи выберите два или три языка в режиме «Авто · Бета».','Record up to five minutes and transcribe locally in 23 languages. For mixed speech, select two or three languages in Auto · Beta.')}</p>${external(mobileRepo+'/tag/v'+mobile.v,t('Все изменения','Full release notes'))}</article>
  ${releases.filter(r=>text[r.v]).map(r=>`<article class="entry"><time>${date(r.date)}</time><h2>Syntex ${r.v}</h2><h3>${text[r.v][0]}</h3>
  <ul>${text[r.v].slice(1).map(l=>`<li>${l}</li>`).join('')}</ul>${external(repo+'/tag/v'+r.v,t('Все изменения','Full release notes'))}</article>`).join('')}
  <h2>${t('Архив выпусков','Release archive')}</h2>
@@ -181,7 +190,7 @@ function docs(){
     })
   }
 }`
- root.innerHTML=`<section class="page">${pageTop(t('Аддоны Syntex','Syntex add-ons'),t('Первая команда для Syntex 0.3.6','Your first command for Syntex 0.3.6'))}
+ root.innerHTML=`<section class="page">${pageTop(t('Аддоны Syntex','Syntex add-ons'),t('Первая команда для Syntex','Your first command for Syntex'))}
  <article class="entry"><h2>${t('Создайте папку hello','Create a folder called hello')}</h2>
  <p>${t('В разделе аддонов откройте папку аддонов. Создайте внутри неё папку hello с двумя файлами. Для оформления можно добавить styles.css.','From the add-ons section open the add-ons folder. Create a hello subfolder with the following two files. You can optionally add styles.css.')}</p>
  <h3>manifest.json</h3><pre><code>${JSON.stringify({id:'hello',name:'Hello Syntex',version:'1.0.0'},null,2)}</code></pre>

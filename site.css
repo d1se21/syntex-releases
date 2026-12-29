@@ -184,3 +184,5 @@ progress::-webkit-progress-value{background:#eee;border-radius:12px}
 .credentials:has(input:disabled) #change-status{color:var(--sub)}
 #login-form button{margin-top:18px}
 .account p.notice{color:#bcdccb}
+
+.details{row-gap:36px}.mobile-feature{grid-column:1/-1;max-width:710px}
