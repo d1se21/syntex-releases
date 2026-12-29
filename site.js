@@ -27,9 +27,9 @@ const date=v=>new Date(v+'T00:00:00Z').toLocaleDateString(lang==='ru'?'ru-RU':'e
 const packageLink=(r,key)=>`${repo}/download/v${r.v}/${r.files[key].name}`
 let showcase='editor',generation=0
 function shell(page){
-  const links={docs:t('Документация','Documentation'),home:t('Обзор','Overview'),download:t('Скачать','Download'),news:t('Что нового','What’s new'),help:t('Помощь','Help'),account:t('Личный кабинет','Account')}
+  const links={home:t('Обзор','Overview'),download:t('Скачать','Download'),news:t('Что нового','What’s new'),help:t('Помощь','Help'),docs:t('Разработчикам','Developers'),account:t('Личный кабинет','Account')}
   $('meta[name="description"]').content=t('Локальные заметки в Markdown, доски и граф связей. Syntex для Windows, Linux и Android.','Local Markdown notes, boards and connected ideas. Syntex for Windows, Linux and Android.')
-  const nav=Object.entries(links).filter(([id])=>id!=='account'&&id!=='docs').map(([id,text])=>`<a href="#${id}" ${page===id?'aria-current="page"':''}>${text}</a>`).join('')
+  const nav=Object.entries(links).filter(([id])=>id!=='account').map(([id,text])=>`<a href="#${id}" ${page===id?'aria-current="page"':''}>${text}</a>`).join('')
   document.title=page==='home'?t('Syntex — заметки, доски и граф','Syntex — notes, boards and graph'):links[page]+' · Syntex'
   document.documentElement.lang=lang
   $('.skip').textContent=t('К содержимому','Skip to content')
@@ -37,7 +37,7 @@ function shell(page){
   <div class="actions"><button id="lang" aria-label="${t('Switch to English','Переключить на русский')}" title="${t('Switch to English','Переключить на русский')}">${icon('globe',17)} ${lang==='ru'?'EN':'RU'}</button>
 
   <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="${t('Меню','Menu')}">${icon('menu',22)}</button></div></div>`
-  $('footer').innerHTML=`<div class="wrap bottom">${logo}<div>${nav}${'<a href="#docs">'+t('Для авторов аддонов','Add-on developers')+'</a>'}${external(repo,'GitHub')}</div></div>`
+  $('footer').innerHTML=`<div class="wrap bottom">${logo}<div>${nav}${external(repo,'GitHub')}</div></div>`
   $('#lang').onclick=()=>{
     lang=lang==='ru'?'en':'ru'
     try{localStorage.setItem('syntex-site-language',lang)}catch{}
@@ -180,40 +180,98 @@ function help(id){
  $('aside').onclick=()=>{search.value='';update()}
  update()
 }
-function docs(){
- const example=`export default {
-  onload(api) {
-    api.commands.add({
-      id: "hello",
-      name: "Hello Syntex",
-      run: () => api.ui.notice("Hello, Syntex!")
-    })
+function docs(id,part){
+ const guide=window.developerGuide, i=lang==='ru'?0:1
+ const current=guide.find(x=>x.key===id)||guide[0], pos=guide.indexOf(current)
+ const title=current.title[i], url=developer.replace('ADDONS.md',i?'ADDONS.en.md':'ADDONS.md')
+ const href=x=>'#docs/'+x.key
+ const inline=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>')
+ const copy=t('Копировать','Copy')
+ const block=([kind,a,b,c])=>{
+  if(kind==='row')return `<div class="dev-row"><code>${esc(a)}</code><span>${inline(i?c:b)}</span></div>`
+  if(kind==='sig')return `<pre class="sig"><code>${esc(a.join('\n'))}</code></pre>`
+  if(kind==='file')return `<div class="dev-code"><div><strong>${esc(a)}</strong><button type="button">${copy}</button></div><pre><code>${esc(b)}</code></pre></div>`
+  if(kind==='h'){
+   const anchor=b.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+   return `<h2 id="dev-${anchor}">${inline(i?b:a)}</h2>`
   }
-}`
- root.innerHTML=`<section class="page">${pageTop(t('Аддоны Syntex','Syntex add-ons'),t('Первая команда для Syntex','Your first command for Syntex'))}
- <article class="entry"><h2>${t('Создайте папку hello','Create a folder called hello')}</h2>
- <p>${t('В разделе аддонов откройте папку аддонов. Создайте внутри неё папку hello с двумя файлами. Для оформления можно добавить styles.css.','From the add-ons section open the add-ons folder. Create a hello subfolder with the following two files. You can optionally add styles.css.')}</p>
- <h3>manifest.json</h3><pre><code>${JSON.stringify({id:'hello',name:'Hello Syntex',version:'1.0.0'},null,2)}</code></pre>
- <h3>main.js</h3><pre><code>${esc(example)}</code></pre></article>
- <article class="entry"><h2>${t('Проверьте команду','Try the command')}</h2>
- <p>${t('Перезапустите Syntex, включите Hello Syntex в настройках аддонов и найдите команду в палитре. При запуске появится короткое уведомление. Для тестов используйте отдельное хранилище.','Restart Syntex, enable Hello Syntex in add-on settings, then run the command from the command palette. A short notice will appear. Use a separate vault for testing.')}</p>
- ${external(developer,t('Полный справочник API на GitHub','Full API reference on GitHub'))}</article>
- <article class="entry"><h2>${t('Публикация','Publishing')}</h2>
- <p>${t('Возьмите пример для каталога. Разместите файлы в корне публичного репозитория GitHub, укажите автора, описание и версию. В каталоге Syntex отправьте ссылку на репозиторий. Каждая новая версия проходит отдельную проверку.','Start from the community example. Put files in the root of a public GitHub repository and include the author, description and version. Submit the repository link through the Syntex catalog. Each version goes through a separate review.')}</p>
- ${external('https://github.com/d1se21/syntex-addons/tree/main/examples/community',t('Пример для каталога','Community example'))}</article></section>`
+  const tag='p'
+  return `<${tag}>${inline(i?b:a)}</${tag}>`
+ }
+ const contents=['full','isolated'].includes(current.key)?'<div class="dev-index">'+current.blocks.filter(b=>b[0]==='h').map(([,r,e])=>`<a href="${href(current)}/${e.toLowerCase().replace(/[^a-z0-9]+/g,'-')}">${esc(i?e:r)}</a>`).join('')+'</div>':''
+ const next=guide[pos+1]
+ const label=t('Поиск по справочнику','Search the guide')
+ document.title=title+' · '+t('Разработчикам','Developers')+' · Syntex'
+ $('meta[name="description"]').content=t('Разработка аддонов Syntex Desktop. Примеры, разрешения, API 28 и публикация.','Build Syntex Desktop add-ons. Examples, permissions, API 28 and publishing.')
+ root.innerHTML=`<div class="wrap dev"><aside>
+ <strong>${t('Разработка аддонов','Add-on development')}</strong>
+ <label class="search">${icon('search',16)}<input type="search" aria-label="${label}" placeholder="${label}"></label>
+ <div class="dev-links">${guide.map(x=>`<a href="${href(x)}" ${x===current?'aria-current="page"':''}>${x.title[i]}</a>`).join('')}</div>
+ <div class="dev-external">${external(url,t('Справочник на GitHub','Guide on GitHub'))}${external('https://github.com/d1se21/syntex-addons/tree/main/examples',t('Исходники примеров','Example files'))}</div></aside>
+ <article><div class="dev-version">Syntex Desktop 0.4.7 <span>API 28</span></div>
+ <h1>${title}</h1><div class="dev-content">${contents}${current.blocks.map(block).join('')}</div>
+ ${next?`<a class="dev-next" href="${href(next)}">${t('Далее','Next')} · ${next.title[i]} ${icon('right')}</a>`:''}</article></div>`
+ const input=$('.dev input'),body=$('.dev-content'),heading=$('.dev h1')
+ const original=body.innerHTML
+ function search(){
+  const q=input.value.trim().toLowerCase()
+  heading.textContent=q?t('Результаты поиска','Search results'):title
+  const nextLink=$('.dev-next')
+  if(nextLink)nextLink.hidden=!!q
+  if(!q){ body.innerHTML=original;return }
+  body.innerHTML=guide.map(x=>{
+    let heading=''
+    const found=[]
+    for(const [kind,a,b,c] of x.blocks){
+     if(kind==='h')heading=i?b:a
+     const lines=kind==='sig'?a:kind==='file'?[a,b]:kind==='row'?[a+' '+(i?c:b)]:[i?b:a]
+     for(const line of lines)if(line.toLowerCase().includes(q))found.push({line,heading})
+    }
+    if(!found.length&&!x.title[i].toLowerCase().includes(q))return ''
+    return `<section><h2><a href="${href(x)}">${x.title[i]} ${icon('right')}</a></h2>${found.map(m=>`<a class="dev-hit" href="${href(x)}" data-target="${esc(m.heading)}">${inline(m.line)}</a>`).join('')}</section>`
+  }).join('')||`<p>${t('Совпадений нет. Попробуйте имя метода или разрешения.','No matches. Try a method or permission name.')}</p>`
+ }
+ input.oninput=search
+ input.onkeydown=e=>{if(e.key==='Escape'){input.value='';search()}}
+ $('.dev').onclick=async e=>{
+  const link=e.target.closest('a[href^="#docs/"]')
+  if(link && !e.ctrlKey && !e.metaKey && !e.shiftKey){
+   e.preventDefault()
+   const target=link.dataset.target
+   if(location.hash!==link.hash)history.pushState(null,'',link.hash)
+   render()
+   if(target)Array.from(document.querySelectorAll('.dev h2')).find(h=>h.textContent===target)?.scrollIntoView()
+   else if(link.hash.split('/').length<3 && matchMedia('(max-width: 890px)').matches)$('.dev article').scrollIntoView()
+   return
+  }
+  const btn=e.target.closest('.dev-code button')
+  if(!btn)return
+  const code=btn.closest('.dev-code').querySelector('code')
+  try{await navigator.clipboard.writeText(code.textContent);btn.textContent=t('Скопировано','Copied')}
+  catch{
+   const range=document.createRange()
+   range.selectNodeContents(code)
+   const s=getSelection()
+   s.removeAllRanges();s.addRange(range)
+   btn.textContent=t('Текст выделен','Text selected')
+  }
+  setTimeout(()=>btn.textContent=copy,1800)
+ }
 }
+
 function render(){
-  const [key,id]=(location.hash||'#home').slice(1).split('/')
+  const [key,id,part]=(location.hash||'#home').slice(1).split('/')
   const page=['download','help','news','docs'].includes(key)?key:'home'
   const view=++generation
   $('dialog').close()
   shell(page)
   if(page==='news')news()
-  else if(page==='docs')docs()
+  else if(page==='docs')docs(id,part)
   else if(page==='help')help(id)
   else if(page==='download')downloads()
   else home()
-  window.scrollTo(0,0)
+  if(page==='docs' && part && document.getElementById('dev-'+part))document.getElementById('dev-'+part).scrollIntoView()
+  else window.scrollTo(0,0)
   root.focus({preventScroll:true})
 }
 $('dialog').onclick=e=>{if(e.target===$('dialog'))$('dialog').close()}
