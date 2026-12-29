@@ -53,8 +53,8 @@ window.developerGuide = [
       ],
       [
         "p",
-        "Справочник описывает Syntex Desktop 0.4.7 для Windows и Linux Beta. В Mobile 0.2.0 на Android доступны встроенные функции. Загрузка сторонних модулей из папки, установка из каталога и публикация с телефона пока не поддерживаются.",
-        "This guide covers Syntex Desktop 0.4.7 on Windows and Linux Beta. Mobile 0.2.0 on Android includes built-in features. Loading third-party modules from disk, installing from the catalog and publishing from a phone are currently unavailable."
+        "Справочник описывает Syntex Desktop 0.4.7 для Windows и Linux Beta. В Mobile 0.2.1 на Android доступны встроенные функции. Загрузка сторонних модулей из папки, установка из каталога и публикация с телефона пока не поддерживаются.",
+        "This guide covers Syntex Desktop 0.4.7 on Windows and Linux Beta. Mobile 0.2.1 on Android includes built-in features. Loading third-party modules from disk, installing from the catalog and publishing from a phone are currently unavailable."
       ]
     ]
   },

@@ -692,6 +692,15 @@ window.releases = [
   }
 ];
 window.mobileRelease = {
+  "v": "0.2.1",
+  "date": "2026-12-29",
+  "file": {
+    "size": 58048248,
+    "sha256": "79c0fb2c3032ed4f3082654ff3dd05e8cd46536f8265dd96ae663847364fb146",
+    "name": "Syntex-Mobile-0.2.1.apk"
+  }
+};
+window.previousMobileRelease = {
   "v": "0.2.0",
   "date": "2026-12-28",
   "file": {

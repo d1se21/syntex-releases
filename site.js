@@ -61,7 +61,7 @@ function home(){
   root.innerHTML=`<section class="hero">
     <canvas id="hills" aria-hidden="true"></canvas>
     <div class="intro">
-    <a href="#news" class="badge">${latest?'Syntex '+latest.v+' <i></i>':''}${t('Что нового','What’s new')} ${icon('right',14)}</a>
+    <a href="#news" class="badge">${android?'Mobile '+mobile.v+' <i></i>':latest?'Syntex '+latest.v+' <i></i>':''}${t('Что нового','What’s new')} ${icon('right',14)}</a>
     <h1>${t('Ваши заметки.','Your notes.')} <span>${t('Ваши файлы.','Your files.')}</span></h1>
     <p>${t('Пишите в Markdown, собирайте идеи на досках и находите связи между заметками. Храните файлы локально и синхронизируйте их с Android.','Write in Markdown, arrange ideas on boards and explore connections between notes. Keep your files locally and sync them with Android.')}</p>
     <div class="buttons"><a class="btn solid" href="${android?mobileLink:win?packageLink(latest,'win'):'#download'}">${icon(win?'win':'download',18)}${android?t('Скачать для Android','Download for Android'):win?t('Скачать для Windows','Download for Windows'):t('Скачать Syntex','Download Syntex')}</a>
@@ -75,7 +75,7 @@ function home(){
     <section class="wrap details">
       <div><h2>${t('Начните с папки','Start with a folder')}</h2><p>${t('Откройте папку с файлами .md или создайте пустое хранилище. Для работы с локальными заметками не нужен аккаунт.','Open a folder of .md files or start with an empty vault. No account is required for local notes.')}</p><a href="#help/start">${t('Первые шаги','Getting started')} ${icon('right')}</a></div>
       <div><h2>${t('Настройте под себя','Make it your own')}</h2><p>${t('Включите мини-граф, добавьте шаблоны или напишите свой аддон. Вы сами выбираете, что появится в интерфейсе.','Enable the mini graph, add templates or build your own add-on. Choose which tools appear in your workspace.')}</p>${'<a href="#docs">'+t('Документация для авторов','Developer documentation')+' '+icon('right')+'</a>'}</div>
-      <div class="mobile-feature"><h2>Syntex Mobile ${mobile.v}</h2><p>${t('Записывайте голосовые заметки на Android. Расшифруйте речь на телефоне, затем откройте запись с текстом на компьютере.','Record voice notes on Android. Transcribe speech on your phone, then open the recording and transcript on your computer.')}</p><a href="#help/mobile">${t('Голосовые заметки','Voice notes')} ${icon('right')}</a></div>
+      <div class="mobile-feature"><h2>Syntex Mobile ${mobile.v}</h2><p>${t('Находите заметки по тегам и расшифровывайте голосовые записи на телефоне. Синхронизируйте их с компьютером в одной сети Wi-Fi без аккаунта.','Find notes by tag and transcribe voice recordings on your phone. Sync with your computer over the same Wi-Fi network without an account.')}</p><a href="#help/mobile">${t('Помощь по Android','Android help')} ${icon('right')}</a></div>
     </section>`
   const show=key=>{
     showcase=key
@@ -151,7 +151,11 @@ function downloads(){
 function news(){
  const text=summaries()
  root.innerHTML=`<section class="page">${pageTop(t('Что нового','What’s new'),t('Выпуски для компьютера и Android.','Desktop and Android releases.'))}
- <article class="entry"><time>${date(mobile.date)}</time><h2>Syntex Mobile ${mobile.v}</h2><h3>${t('Голосовые заметки на Android','Voice notes on Android')}</h3><p>${t('Запись до пяти минут и локальная расшифровка на 23 языках. Для смешанной речи выберите два или три языка в режиме «Авто · Бета».','Record up to five minutes and transcribe locally in 23 languages. For mixed speech, select two or three languages in Auto · Beta.')}</p>${external(mobileRepo+'/tag/v'+mobile.v,t('Все изменения','Full release notes'))}</article>
+ <article class="entry"><time>${date(mobile.date)}</time><h2>Syntex Mobile ${mobile.v}</h2><h3>${t('Теги и локальная синхронизация','Tags and local sync')}</h3>
+ <p>${t('В панели «Структура» можно раскрывать и сворачивать теги, не покидая список. Нажмите на результат, чтобы перейти к строке в заметке. Большие списки тегов работают быстрее.','Expand and collapse tags without leaving the outline. Tap a result to jump to the matching line in a note. Large tag lists are faster to browse.')}</p>
+ <p>${t('На Android удалены серверная синхронизация и раздел аккаунта. Обмен с компьютером работает напрямую по локальной сети. В фоне приложение реже проверяет сетевые интерфейсы.','Server sync and the account section have been removed on Android. Sync directly with your computer over a local network. The app checks network interfaces less often in the background.')}</p>
+ ${external(mobileRepo+'/tag/v'+mobile.v,t('Все изменения','Full release notes'))}</article>
+ <article class="entry"><time>${date(window.previousMobileRelease.date)}</time><h2>Syntex Mobile ${window.previousMobileRelease.v}</h2><h3>${t('Голосовые заметки на Android','Voice notes on Android')}</h3><p>${t('Запись до пяти минут и локальная расшифровка на 23 языках. Для смешанной речи выберите два или три языка в режиме «Авто · Бета».','Record up to five minutes and transcribe locally in 23 languages. For mixed speech, select two or three languages in Auto · Beta.')}</p>${external(mobileRepo+'/tag/v'+window.previousMobileRelease.v,t('Все изменения','Full release notes'))}</article>
  ${releases.filter(r=>text[r.v]).map(r=>`<article class="entry"><time>${date(r.date)}</time><h2>Syntex ${r.v}</h2><h3>${text[r.v][0]}</h3>
  <ul>${text[r.v].slice(1).map(l=>`<li>${l}</li>`).join('')}</ul>${external(repo+'/tag/v'+r.v,t('Все изменения','Full release notes'))}</article>`).join('')}
  <h2>${t('Архив выпусков','Release archive')}</h2>
