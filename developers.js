@@ -53,8 +53,8 @@ window.developerGuide = [
       ],
       [
         "p",
-        "Справочник описывает Syntex Desktop 0.4.7 для Windows и Linux Beta. В Mobile 0.2.1 на Android доступны встроенные функции. Загрузка сторонних модулей из папки, установка из каталога и публикация с телефона пока не поддерживаются.",
-        "This guide covers Syntex Desktop 0.4.7 on Windows and Linux Beta. Mobile 0.2.1 on Android includes built-in features. Loading third-party modules from disk, installing from the catalog and publishing from a phone are currently unavailable."
+        "Справочник описывает Syntex Desktop 0.4.8 для Windows и Linux Beta. В Mobile 0.2.1 на Android доступны встроенные функции. Загрузка сторонних модулей из папки, установка из каталога и публикация с телефона пока не поддерживаются.",
+        "This guide covers Syntex Desktop 0.4.8 on Windows and Linux Beta. Mobile 0.2.1 on Android includes built-in features. Loading third-party modules from disk, installing from the catalog and publishing from a phone are currently unavailable."
       ]
     ]
   },
@@ -108,8 +108,8 @@ window.developerGuide = [
       [
         "row",
         "minApi",
-        "Минимальная поддерживаемая версия API, целое число от 1. Desktop 0.4.7 предоставляет API 28. Указывайте самую раннюю версию, на которой вы проверили аддон.",
-        "Minimum supported API level, a positive integer. Desktop 0.4.7 provides API 28. Choose the earliest level you have tested."
+        "Минимальная поддерживаемая версия API, целое число от 1. Desktop 0.4.8 предоставляет API 29. Указывайте самую раннюю версию, на которой вы проверили аддон.",
+        "Minimum supported API level, a positive integer. Desktop 0.4.8 provides API 29. Choose the earliest level you have tested."
       ],
       [
         "row",
@@ -144,7 +144,8 @@ window.developerGuide = [
         "API 28",
         "Явная подготовка локальной модели через speech.prepare в полном режиме.",
         "Explicit local model preparation via speech.prepare in full mode."
-      ]
+      ],
+      ["row","API 29","Вложения в фоновых заметках, отменяемые задачи и локальная расшифровка из памяти. Передавайте Uint8Array с аудиофайлом или Float32Array с монофоническим PCM 16 кГц. Длинные записи обрабатываются по частям. Отмена действует между операциями модели.","Background attachments, cancellable tasks and in-memory local transcription. Pass an encoded Uint8Array or a mono 16 kHz Float32Array. Long recordings are processed in segments. Cancellation takes effect between model operations."]
     ]
   },
   {
@@ -355,8 +356,8 @@ window.developerGuide = [
     "blocks": [
       [
         "p",
-        "Сигнатуры TypeScript для Desktop 0.4.7. Знак вопроса обозначает необязательный параметр или поле. Результат Promise получите через await.",
-        "TypeScript signatures for Desktop 0.4.7. A question mark marks an optional argument or property. Use await to receive the result of a Promise."
+        "Сигнатуры TypeScript для Desktop 0.4.8. Знак вопроса обозначает необязательный параметр или поле. Результат Promise получите через await.",
+        "TypeScript signatures for Desktop 0.4.8. A question mark marks an optional argument or property. Use await to receive the result of a Promise."
       ],
       [
         "p",
@@ -377,7 +378,7 @@ window.developerGuide = [
         "sig",
         [
           "api.isolated: true",
-          "api.apiVersion: 28",
+          "api.apiVersion: 29",
           "api.language(): string"
         ]
       ],
@@ -594,8 +595,8 @@ window.developerGuide = [
     "blocks": [
       [
         "p",
-        "Сигнатуры TypeScript для Desktop 0.4.7. Знак вопроса обозначает необязательный параметр или поле. Результат Promise получите через await.",
-        "TypeScript signatures for Desktop 0.4.7. A question mark marks an optional argument or property. Use await to receive the result of a Promise."
+        "Сигнатуры TypeScript для Desktop 0.4.8. Знак вопроса обозначает необязательный параметр или поле. Результат Promise получите через await.",
+        "TypeScript signatures for Desktop 0.4.8. A question mark marks an optional argument or property. Use await to receive the result of a Promise."
       ],
       [
         "p",
@@ -945,6 +946,9 @@ window.developerGuide = [
           "api.workspace.setSidebarOpen(open: boolean): void"
         ]
       ],
+      ["h","Вложения и фоновые задачи","Attachments and background tasks"],
+      ["p","Сохраните ссылку на редактор до начала записи. Вставка в фоновую заметку сохраняет фокус текущей вкладки. Если исходный редактор закрыт, вставка вернёт ошибку EDITOR_UNAVAILABLE. Сам файл останется в хранилище. Задачи сообщают о прогрессе от 0 до 1 и получают сигнал отмены при отключении аддона.","Keep the original editor handle before recording. Inserting into a background note preserves focus. If the editor has closed, insertion throws EDITOR_UNAVAILABLE and the saved file stays in the vault. Tasks report progress from 0 to 1 and receive an abort signal when the add-on is disabled."],
+      ["sig",["type TaskInfo = { id: number; label: string; progress: number | null; state: \"queued\" | \"running\" | \"cancelling\" }","api.attachments.read(path: string): Promise<Uint8Array>","api.attachments.save(name: string, data: Uint8Array): Promise<string>","api.attachments.insert(note: NoteHandle, path: string): void","api.tasks.start<T>(label: string, work: (signal: AbortSignal, report: (progress: number) => void) => Promise<T>, parent?: AbortSignal): { id: number; done: Promise<T>; cancel(): void }","api.tasks.list(): TaskInfo[]","api.tasks.cancel(id: number): boolean"]],
       [
         "h",
         "Речь",
@@ -958,8 +962,9 @@ window.developerGuide = [
       [
         "sig",
         [
+          "type SpeechProgress = { share?: number; working?: boolean; bytes?: number; progress?: number; segment?: number }",
           "api.speech.prepare(model: \"base\" | \"small\", onProgress?: (p: SpeechProgress) => void): Promise<void>",
-          "api.speech.transcribe(path: string, options?: { model?: \"base\" | \"small\"; language?: \"auto\" | \"russian\" | \"english\"; }, onProgress?: (p: SpeechProgress) => void): Promise<string>"
+          "api.speech.transcribe(source: string | Uint8Array | Float32Array, options?: { signal?: AbortSignal; timestamps?: boolean; model?: \"base\" | \"small\"; language?: \"auto\" | \"russian\" | \"english\"; }, onProgress?: (p: SpeechProgress) => void): Promise<string>"
         ]
       ],
       [

@@ -206,13 +206,13 @@ function docs(id,part){
  const next=guide[pos+1]
  const label=t('Поиск по справочнику','Search the guide')
  document.title=title+' · '+t('Разработчикам','Developers')+' · Syntex'
- $('meta[name="description"]').content=t('Разработка аддонов Syntex Desktop. Примеры, разрешения, API 28 и публикация.','Build Syntex Desktop add-ons. Examples, permissions, API 28 and publishing.')
+ $('meta[name="description"]').content=t('Разработка аддонов Syntex Desktop. Примеры, разрешения, API 29 и публикация.','Build Syntex Desktop add-ons. Examples, permissions, API 29 and publishing.')
  root.innerHTML=`<div class="wrap dev"><aside>
  <strong>${t('Разработка аддонов','Add-on development')}</strong>
  <label class="search">${icon('search',16)}<input type="search" aria-label="${label}" placeholder="${label}"></label>
  <div class="dev-links">${guide.map(x=>`<a href="${href(x)}" ${x===current?'aria-current="page"':''}>${x.title[i]}</a>`).join('')}</div>
  <div class="dev-external">${external(url,t('Справочник на GitHub','Guide on GitHub'))}${external('https://github.com/d1se21/syntex-addons/tree/main/examples',t('Исходники примеров','Example files'))}</div></aside>
- <article><div class="dev-version">Syntex Desktop 0.4.7 <span>API 28</span></div>
+ <article><div class="dev-version">Syntex Desktop 0.4.8 <span>API 29</span></div>
  <h1>${title}</h1><div class="dev-content">${contents}${current.blocks.map(block).join('')}</div>
  ${next?`<a class="dev-next" href="${href(next)}">${t('Далее','Next')} · ${next.title[i]} ${icon('right')}</a>`:''}</article></div>`
  const input=$('.dev input'),body=$('.dev-content'),heading=$('.dev h1')
