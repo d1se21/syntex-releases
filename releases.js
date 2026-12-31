@@ -1,5 +1,26 @@
 window.releases = [
   {
+    "v": "0.4.9",
+    "date": "2026-12-31",
+    "files": {
+      "win": {
+        "size": 145353767,
+        "sha256": "5f11f39e69b07695922b18b1dede6e6e2c86658a494ab038a29cf23308525118",
+        "name": "Syntex-Setup-0.4.9.exe"
+      },
+      "deb": {
+        "size": 160371984,
+        "sha256": "a1ff3904eb4fb4b6191841fb3edd3448d6a2e1da9b67245cb271408ec35ef4db",
+        "name": "Syntex-0.4.9-Linux-Beta-amd64.deb"
+      },
+      "tar": {
+        "size": 160347676,
+        "sha256": "12d0ae7e4a27180741f7d2dc1c02556efe1cbfadc1b946b8f7e3c1bf70105922",
+        "name": "Syntex-0.4.9-Linux-Beta-x64.tar.gz"
+      }
+    }
+  },
+  {
     "v": "0.4.8",
     "date": "2026-12-31",
     "files": {
