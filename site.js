@@ -212,7 +212,7 @@ function docs(id,part){
  <label class="search">${icon('search',16)}<input type="search" aria-label="${label}" placeholder="${label}"></label>
  <div class="dev-links">${guide.map(x=>`<a href="${href(x)}" ${x===current?'aria-current="page"':''}>${x.title[i]}</a>`).join('')}</div>
  <div class="dev-external">${external(url,t('Справочник на GitHub','Guide on GitHub'))}${external('https://github.com/d1se21/syntex-addons/tree/main/examples',t('Исходники примеров','Example files'))}</div></aside>
- <article><div class="dev-version">Syntex Desktop 0.4.9 <span>API 29</span></div>
+ <article><div class="dev-version">Syntex Desktop 0.4.10 <span>API 29</span></div>
  <h1>${title}</h1><div class="dev-content">${contents}${current.blocks.map(block).join('')}</div>
  ${next?`<a class="dev-next" href="${href(next)}">${t('Далее','Next')} · ${next.title[i]} ${icon('right')}</a>`:''}</article></div>`
  const input=$('.dev input'),body=$('.dev-content'),heading=$('.dev h1')

@@ -53,8 +53,8 @@ window.developerGuide = [
       ],
       [
         "p",
-        "Справочник описывает Syntex Desktop 0.4.9 для Windows и Linux Beta. В Mobile 0.2.1 на Android доступны встроенные функции. Загрузка сторонних модулей из папки, установка из каталога и публикация с телефона пока не поддерживаются.",
-        "This guide covers Syntex Desktop 0.4.9 on Windows and Linux Beta. Mobile 0.2.1 on Android includes built-in features. Loading third-party modules from disk, installing from the catalog and publishing from a phone are currently unavailable."
+        "Справочник описывает Syntex Desktop 0.4.10 для Windows и Linux Beta. В Mobile 0.2.1 на Android доступны встроенные функции. Загрузка сторонних модулей из папки, установка из каталога и публикация с телефона пока не поддерживаются.",
+        "This guide covers Syntex Desktop 0.4.10 on Windows and Linux Beta. Mobile 0.2.1 on Android includes built-in features. Loading third-party modules from disk, installing from the catalog and publishing from a phone are currently unavailable."
       ]
     ]
   },
@@ -108,8 +108,8 @@ window.developerGuide = [
       [
         "row",
         "minApi",
-        "Минимальная поддерживаемая версия API, целое число от 1. Desktop 0.4.9 предоставляет API 29. Указывайте самую раннюю версию, на которой вы проверили аддон.",
-        "Minimum supported API level, a positive integer. Desktop 0.4.9 provides API 29. Choose the earliest level you have tested."
+        "Минимальная поддерживаемая версия API, целое число от 1. Desktop 0.4.10 предоставляет API 29. Указывайте самую раннюю версию, на которой вы проверили аддон.",
+        "Minimum supported API level, a positive integer. Desktop 0.4.10 provides API 29. Choose the earliest level you have tested."
       ],
       [
         "row",
@@ -356,8 +356,8 @@ window.developerGuide = [
     "blocks": [
       [
         "p",
-        "Сигнатуры TypeScript для Desktop 0.4.9. Знак вопроса обозначает необязательный параметр или поле. Результат Promise получите через await.",
-        "TypeScript signatures for Desktop 0.4.9. A question mark marks an optional argument or property. Use await to receive the result of a Promise."
+        "Сигнатуры TypeScript для Desktop 0.4.10. Знак вопроса обозначает необязательный параметр или поле. Результат Promise получите через await.",
+        "TypeScript signatures for Desktop 0.4.10. A question mark marks an optional argument or property. Use await to receive the result of a Promise."
       ],
       [
         "p",
@@ -595,8 +595,8 @@ window.developerGuide = [
     "blocks": [
       [
         "p",
-        "Сигнатуры TypeScript для Desktop 0.4.9. Знак вопроса обозначает необязательный параметр или поле. Результат Promise получите через await.",
-        "TypeScript signatures for Desktop 0.4.9. A question mark marks an optional argument or property. Use await to receive the result of a Promise."
+        "Сигнатуры TypeScript для Desktop 0.4.10. Знак вопроса обозначает необязательный параметр или поле. Результат Promise получите через await.",
+        "TypeScript signatures for Desktop 0.4.10. A question mark marks an optional argument or property. Use await to receive the result of a Promise."
       ],
       [
         "p",
